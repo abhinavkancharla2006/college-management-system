@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Faculty Login · VIT-AP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--b1:#0369a1;--b2:#0ea5e9;--b3:#38bdf8;--glow:rgba(14,165,233,.3);}
+body{font-family:'Nunito',sans-serif;min-height:100vh;display:flex;flex-direction:column;
+  background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 40%,#7dd3fc 100%);}
+
+header{height:64px;background:#fff;border-bottom:3px solid var(--b2);
+  display:flex;align-items:center;justify-content:space-between;padding:0 32px;
+  box-shadow:0 2px 16px rgba(14,165,233,.12);}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-ico{width:40px;height:40px;background:linear-gradient(135deg,var(--b1),var(--b2));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;box-shadow:0 4px 14px var(--glow);transition:transform .25s;cursor:default;}
+.logo-ico:hover{transform:scale(1.12) rotate(-5deg);}
+.logo-name{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;color:#0c4a6e;}
+.logo-name span{color:var(--b2);}
+.logo-sub{font-size:9px;color:#38bdf8;letter-spacing:2px;text-transform:uppercase;margin-top:1px;}
+.back-btn{font-size:12px;font-weight:700;color:var(--b1);text-decoration:none;
+  padding:7px 16px;border:2px solid var(--b1);border-radius:20px;transition:all .25s;
+  display:flex;align-items:center;gap:5px;}
+.back-btn:hover{background:var(--b1);color:#fff;transform:scale(1.05) translateX(-2px);}
+
+.page{flex:1;display:grid;grid-template-columns:1fr 460px;min-height:0;}
+
+.left{background:linear-gradient(145deg,#0c4a6e 0%,#075985 35%,#0369a1 70%,#0284c7 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:48px;position:relative;overflow:hidden;}
+.left::before{content:'';position:absolute;width:360px;height:360px;border-radius:50%;
+  border:1px solid rgba(56,189,248,.2);top:-80px;right:-80px;
+  animation:expand 4s ease-in-out infinite;}
+.left::after{content:'';position:absolute;width:260px;height:260px;border-radius:50%;
+  border:1px solid rgba(56,189,248,.15);bottom:-60px;left:-60px;
+  animation:expand 4s ease-in-out infinite .8s;}
+.ring2{position:absolute;width:200px;height:200px;border-radius:50%;
+  border:1px solid rgba(56,189,248,.1);top:30%;left:50%;transform:translate(-50%,-50%);
+  animation:expand 4s ease-in-out infinite 1.6s;}
+@keyframes expand{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+
+.avatar{width:110px;height:110px;background:rgba(255,255,255,.1);
+  border:3px solid rgba(56,189,248,.5);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:52px;
+  margin-bottom:22px;box-shadow:0 0 40px var(--glow);position:relative;z-index:1;
+  animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+.left-title{font-family:'Oswald',sans-serif;font-size:34px;font-weight:700;
+  color:#fff;text-align:center;letter-spacing:1px;margin-bottom:8px;position:relative;z-index:1;}
+.left-sub{font-size:13px;color:rgba(255,255,255,.65);text-align:center;
+  line-height:1.7;max-width:290px;margin-bottom:28px;position:relative;z-index:1;}
+
+.stats-row{display:flex;gap:14px;position:relative;z-index:1;}
+.stat-box{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:14px 18px;text-align:center;
+  transition:all .25s;cursor:default;}
+.stat-box:hover{background:rgba(255,255,255,.18);transform:translateY(-4px) scale(1.05);}
+.stat-n{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;color:#38bdf8;}
+.stat-l{font-size:10px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+.feature-list{display:flex;flex-direction:column;gap:9px;width:100%;max-width:280px;margin-top:20px;position:relative;z-index:1;}
+.feat{display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;padding:11px 14px;transition:all .25s;cursor:default;}
+.feat:hover{background:rgba(255,255,255,.15);transform:translateX(5px) scale(1.02);}
+.feat-ico{font-size:16px;width:22px;text-align:center;}
+.feat-txt{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);}
+
+.right{background:#fff;display:flex;align-items:center;justify-content:center;
+  padding:48px 52px;box-shadow:-6px 0 40px rgba(0,0,0,.08);}
+.card{width:100%;}
+.role-tag{display:inline-flex;align-items:center;gap:7px;
+  font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--b1);background:#e0f2fe;border:1.5px solid #7dd3fc;
+  border-radius:20px;padding:5px 15px;margin-bottom:22px;transition:transform .2s;}
+.role-tag:hover{transform:scale(1.05);}
+.card-title{font-family:'Oswald',sans-serif;font-size:30px;font-weight:700;
+  color:#0c4a6e;letter-spacing:.5px;margin-bottom:4px;}
+.card-sub{font-size:13px;color:#94a3b8;margin-bottom:28px;}
+
+.flash-msg{padding:11px 14px;border-radius:9px;font-size:13px;font-weight:600;
+  margin-bottom:18px;display:flex;align-items:center;gap:8px;animation:slideIn .3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.flash-msg.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;}
+.flash-msg.success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:10px;font-weight:800;letter-spacing:2px;
+  text-transform:uppercase;color:var(--b1);margin-bottom:7px;}
+.input-wrap{position:relative;}
+.input-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;transition:transform .2s;}
+.field input{width:100%;padding:13px 14px 13px 44px;
+  background:#f0f9ff;border:2px solid #bae6fd;border-radius:10px;
+  color:#0c4a6e;font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;
+  outline:none;transition:all .25s;}
+.field input:focus{border-color:var(--b2);background:#fff;box-shadow:0 0 0 4px rgba(14,165,233,.12);}
+.input-wrap:focus-within .input-ico{transform:translateY(-50%) scale(1.2);}
+.field input::placeholder{color:#bae6fd;font-weight:400;}
+
+.btn-login{width:100%;padding:15px;margin-top:4px;
+  background:linear-gradient(135deg,#0369a1,#0ea5e9,#38bdf8);
+  background-size:200% 200%;
+  color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;border:none;border-radius:10px;
+  cursor:pointer;transition:all .35s;box-shadow:0 6px 24px var(--glow);
+  display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-login:hover{transform:translateY(-3px) scale(1.02);
+  box-shadow:0 12px 36px var(--glow);background-position:right center;}
+.btn-login:active{transform:translateY(-1px);}
+
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1.5px;background:#bae6fd;}
+.divider span{font-size:11px;color:#7dd3fc;font-weight:700;}
+
+.btn-home{width:100%;padding:13px;background:transparent;
+  border:2px solid #bae6fd;color:var(--b1);font-family:'Nunito',sans-serif;
+  font-size:13px;font-weight:700;border-radius:10px;cursor:pointer;
+  transition:all .25s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-home:hover{border-color:var(--b1);background:#e0f2fe;transform:scale(1.02);}
+
+.hint{text-align:center;margin-top:22px;font-size:12px;color:#7dd3fc;
+  padding:11px 14px;background:#f0f9ff;border-radius:10px;
+  border:1.5px dashed #bae6fd;transition:transform .2s;}
+.hint:hover{transform:scale(1.02);}
+.hint b{color:var(--b1);}
+
+@media(max-width:768px){.page{grid-template-columns:1fr;}.left{display:none;}.right{padding:32px 24px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-ico">👨‍🏫</div>
+    <div>
+      <div class="logo-name">VIT-<span>AP</span> University</div>
+      <div class="logo-sub">Faculty Portal</div>
+    </div>
+  </div>
+  <a class="back-btn" href="/">← Home</a>
+</header>
+
+<div class="page">
+  <div class="left">
+    <div class="avatar">👨‍🏫</div>
+    <div class="left-title">Faculty Portal</div>
+    <div class="left-sub">Manage your students, record attendance, enter marks and track your invigilation duties.</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-n">6+</div><div class="stat-l">Subjects</div></div>
+      <div class="stat-box"><div class="stat-n">200+</div><div class="stat-l">Students</div></div>
+      <div class="stat-box"><div class="stat-n">24/7</div><div class="stat-l">Access</div></div>
+    </div>
+    <div class="feature-list">
+      <div class="feat"><span class="feat-ico">📋</span><span class="feat-txt">Mark & manage attendance</span></div>
+      <div class="feat"><span class="feat-ico">📝</span><span class="feat-txt">Enter internal & semester marks</span></div>
+      <div class="feat"><span class="feat-ico">👁</span><span class="feat-txt">View invigilation duties</span></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <div class="role-tag">👨‍🏫 Faculty Login</div>
+      <div class="card-title">Faculty Portal</div>
+      <div class="card-sub">Sign in with your VIT-AP faculty credentials.</div>
+
+      {% with messages=get_flashed_messages(with_categories=true) %}
+        {% for cat,msg in messages %}
+        <div class="flash-msg {{ cat }}">{% if cat=='error' %}⚠️{% else %}✅{% endif %} {{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="/faculty_login" autocomplete="off">
+        <div class="field">
+          <label>Faculty ID</label>
+          <div class="input-wrap">
+            <span class="input-ico">🪪</span>
+            <input type="text" name="facultyId" placeholder="e.g. FAC101" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="input-ico">🔒</span>
+            <input type="password" name="password" placeholder="Enter your password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">Sign In &nbsp;→</button>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+      <button class="btn-home" onclick="location.href='/'">🏠 &nbsp;Back to Home</button>
+      <div class="hint">Default password: <b>firstname@123</b> &nbsp;·&nbsp; e.g. <b>ramesh@123</b></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

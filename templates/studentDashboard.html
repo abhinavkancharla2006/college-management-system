@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Student Dashboard · VIT-AP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --blue:#003087;--blue2:#0047b3;--blue3:#1a5fd6;
+  --orange:#f47920;--orange2:#ff9a3c;
+  --green:#10b981;--red:#ef4444;
+  --dark:#060d1f;--dark2:#080e20;--white:#fff;--muted:#7a90b0;
+  --border:rgba(255,255,255,0.07);--border-o:rgba(244,121,32,0.2);
+}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#dbeafe,#ede9fe,#fce7f3);color:#1e3a8a;min-height:100vh;}
+
+
+/* SIDEBAR */
+.layout{display:flex;min-height:100vh;}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:238px;background:white;border-right:1px solid rgba(0,0,0,0.08);box-shadow:4px 0 15px rgba(0,0,0,0.08);display:flex;flex-direction:column;z-index:100;transition:transform 0.3s;}
+.sb-top{padding:0 0 0 0;border-bottom:2px solid var(--orange);}
+.sb-logo{padding:20px 20px 16px;display:flex;align-items:center;gap:10px;}
+.sb-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--blue2),var(--blue3));border:1px solid var(--orange);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 14px rgba(244,121,32,0.35);}
+.sb-logo-name{font-family:'Oswald',sans-serif;font-size:15px;font-weight:700;color:var(--white);}
+.sb-logo-name b{color:var(--orange);}
+.sb-logo-sub{font-size:9px;color:#64748b;letter-spacing:2px;text-transform:uppercase;}
+
+.nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.nav-btn{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:6px;cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:#64748b;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:'Nunito',sans-serif;}
+.nav-btn:hover{background:#eff6ff;color:#1e3a8a;}
+.nav-btn.active{background:rgba(244,121,32,0.12);color:var(--orange);border-left:2px solid var(--orange);padding-left:11px;}
+.nav-ico{font-size:15px;width:20px;text-align:center;}
+
+.sb-footer{padding:14px;border-top:1px solid rgba(0,0,0,0.08);}
+.sb-user{padding:12px;background:#f0f4ff;border-radius:8px;border:1px solid rgba(0,0,0,0.08);margin-bottom:10px;}
+.sb-user-name{font-size:13px;font-weight:700;color:#1e3a8a;}
+.sb-user-id{font-size:11px;color:var(--orange);margin-top:2px;font-family:'Oswald',sans-serif;letter-spacing:1px;}
+.logout-btn{width:100%;padding:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-family:'Oswald',sans-serif;transition:all 0.2s;}
+.logout-btn:hover{background:rgba(239,68,68,0.2);}
+
+/* MAIN */
+.main{margin-left:238px;flex:1;padding:28px;position:relative;z-index:5;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;padding-bottom:20px;border-bottom:1px solid rgba(0,0,0,0.08);}
+.page-title{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;color:#1e3a8a;letter-spacing:1px;}
+.page-sub{font-size:12px;color:#64748b;margin-top:3px;}
+.dept-tag{font-family:'Oswald',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--orange);padding:6px 14px;border:1px solid var(--border-o);border-radius:3px;background:rgba(244,121,32,0.07);}
+
+.flash{padding:11px 14px;border-radius:6px;font-size:13px;margin-bottom:18px;font-weight:600;}
+.flash.success{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);color:#065f46;}
+.flash.error{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:#991b1b;}
+
+.section{display:none;animation:fadeIn 0.4s ease both;}
+.section.active{display:block;}
+
+.panel{background:white;border:1px solid rgba(0,0,0,0.07);border-radius:10px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(0,0,0,0.08);}
+.panel-title{font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;color:#1e3a8a;letter-spacing:0.5px;}
+.panel-badge{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--orange);padding:3px 10px;border:1px solid var(--border-o);border-radius:2px;}
+
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px;}
+.sc{background:white;border:1px solid rgba(0,0,0,0.07);border-radius:8px;padding:18px;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.sc:hover{border-color:var(--border-o);}
+.sc::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue2),var(--orange));}
+.sc-num{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:var(--orange);line-height:1;margin-bottom:5px;}
+.sc-label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:2px;}
+
+table{width:100%;border-collapse:collapse;}
+th{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;padding:9px 12px;text-align:left;border-bottom:1px solid rgba(0,0,0,0.07);}
+td{padding:10px 12px;font-size:13px;color:#334155;border-bottom:1px solid rgba(0,0,0,0.04);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(59,130,246,0.03);}
+
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pf{padding:14px 16px;background:#f0f4ff;border-radius:7px;border:1px solid rgba(0,0,0,0.07);}
+.pf-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:5px;}
+.pf-val{font-size:14px;color:#1e3a8a;font-weight:600;}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:700;}
+.bg{background:rgba(16,185,129,0.12);color:#065f46;border:1px solid rgba(16,185,129,0.25);}
+.bo{background:rgba(244,121,32,0.12);color:var(--orange2);border:1px solid rgba(244,121,32,0.25);}
+.br{background:rgba(239,68,68,0.12);color:#991b1b;border:1px solid rgba(239,68,68,0.25);}
+.bt{background:rgba(14,165,233,0.12);color:#075985;border:1px solid rgba(14,165,233,0.25);}
+
+.att-bar{width:100%;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;}
+.att-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue2),var(--orange));}
+.att-fill.low{background:linear-gradient(90deg,var(--red),#f87171);}
+
+.exam-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);margin-bottom:9px;transition:border-color 0.2s;}
+.exam-card:hover{border-color:var(--border-o);}
+.exam-date{min-width:52px;height:52px;background:rgba(244,121,32,0.1);border:1px solid var(--border-o);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.exam-day{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;color:var(--orange);line-height:1;}
+.exam-mon{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.exam-subj{font-size:14px;font-weight:700;color:#1e3a8a;margin-bottom:3px;}
+.exam-meta{font-size:11px;color:#64748b;}
+
+.prog-bar{width:100%;height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;margin-top:12px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),#34d399);border-radius:4px;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.menu-toggle{display:none;position:fixed;top:14px;left:14px;z-index:200;background:rgba(0,25,80,0.9);border:1px solid var(--border-o);border-radius:6px;padding:9px;cursor:pointer;font-size:16px;color:var(--white);}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:16px;padding-top:54px;}.menu-toggle{display:block;}
+  .pf-grid,.cards-row{grid-template-columns:1fr;}
+}
+
+/* ══ HOVER ZOOM EFFECTS ══ */
+.nav-btn{transition:all .22s !important;}
+.nav-btn:hover{background:rgba(244,121,32,.08) !important;color:#f47920 !important;
+  transform:translateX(6px) scale(1.04) !important;border-left:3px solid #f47920 !important;}
+.panel{transition:transform .22s,box-shadow .22s;}
+.panel:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,.13) !important;}
+.sc{transition:transform .25s,box-shadow .25s;cursor:default;}
+.sc:hover{transform:translateY(-6px) scale(1.06);box-shadow:0 14px 36px rgba(0,0,0,.16) !important;}
+.badge{transition:transform .18s;cursor:default;}
+.badge:hover{transform:scale(1.12);}
+.exam-card{transition:transform .25s,box-shadow .25s,border-color .25s !important;}
+.exam-card:hover{transform:translateX(7px) scale(1.02) !important;box-shadow:0 8px 24px rgba(244,121,32,.18) !important;border-color:#f47920 !important;}
+table tr{transition:background .15s;}
+tr:hover td{background:rgba(244,121,32,.04) !important;}
+button{transition:all .22s;}
+.logout-btn:hover{transform:scale(1.05) !important;background:rgba(239,68,68,.25) !important;}
+.prog-bar{transition:all .2s;}
+.pf-card{transition:transform .22s,box-shadow .22s;}
+.pf-card:hover{transform:scale(1.02);box-shadow:0 8px 24px rgba(0,0,0,.1);}
+
+</style>
+</head>
+<body>
+<button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">🎓</div>
+        <div><div class="sb-logo-name">VIT-<b>AP</b></div><div class="sb-logo-sub">Student Portal</div></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="show('profile',this)"><span class="nav-ico">👤</span> My Profile</button>
+      <button class="nav-btn" onclick="show('attendance',this)"><span class="nav-ico">📊</span> Attendance</button>
+      <button class="nav-btn" onclick="show('marks',this)"><span class="nav-ico">📝</span> Marks</button>
+      <button class="nav-btn" onclick="show('results',this)"><span class="nav-ico">📜</span> Results</button>
+      <button class="nav-btn" onclick="show('exam',this)"><span class="nav-ico">🗓</span> Examinations</button>
+      <button class="nav-btn" onclick="show('register',this)"><span class="nav-ico">📋</span> Register Subjects</button>
+      <button class="nav-btn" onclick="show('faculty',this)"><span class="nav-ico">👨‍🏫</span> Faculty</button>
+      <button class="nav-btn" onclick="show('fees',this)"><span class="nav-ico">💳</span> Fee Portal</button>
+      <button class="nav-btn" onclick="show('changepass',this)"><span class="nav-ico">🔑</span> Change Password</button>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-user-name">{{ student['name'] }}</div>
+        <div class="sb-user-id">{{ student['student_id'] }}</div>
+      </div>
+      <button class="logout-btn" onclick="location.href='/logout'">Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">WELCOME BACK, {{ student['name'].upper() }}</div>
+        <div class="page-sub">VIT-AP University · {{ student['department'] }} · Year {{ student['year'] }}</div>
+      </div>
+      <div class="dept-tag">{{ student['department'] }}</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}">{% if cat=='error' %}⚠️{% else %}✅{% endif %} {{ msg }}</div>{% endfor %}
+    {% endwith %}
+
+    <!-- PROFILE -->
+    <div id="profile" class="section active">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Student Profile</div><div class="panel-badge">VIT-AP</div></div>
+        <div class="pf-grid">
+          <div class="pf"><div class="pf-label">Full Name</div><div class="pf-val">{{ student['name'] }}</div></div>
+          <div class="pf"><div class="pf-label">Student ID</div><div class="pf-val">{{ student['student_id'] }}</div></div>
+          <div class="pf"><div class="pf-label">Department</div><div class="pf-val">{{ student['department'] }}</div></div>
+          <div class="pf"><div class="pf-label">Year</div><div class="pf-val">Year {{ student['year'] }}</div></div>
+          <div class="pf" style="grid-column:1/-1"><div class="pf-label">Email</div><div class="pf-val">{{ student['email'] or '—' }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div id="attendance" class="section">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Attendance Summary</div><div class="panel-badge">Live</div></div>
+        {% if attendance %}
+        <table>
+          <tr><th>Subject</th><th>Present</th><th>Total</th><th>%</th><th style="width:100px"></th></tr>
+          {% for a in attendance %}
+          {% set pct = ((a['present']/a['total'])*100)|int if a['total']>0 else 0 %}
+          <tr>
+            <td>{{ a['subject'] }}</td><td>{{ a['present'] }}</td><td>{{ a['total'] }}</td>
+            <td><span class="badge {% if pct>=75 %}bg{% else %}br{% endif %}">{{ pct }}%</span></td>
+            <td><div class="att-bar"><div class="att-fill {% if pct<75 %}low{% endif %}" style="width:{{ pct }}%"></div></div></td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% else %}<p style="color:var(--muted);font-size:13px;">No attendance records yet.</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- MARKS -->
+    <div id="marks" class="section">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Internal Marks</div><div class="panel-badge">Academic</div></div>
+        {% if marks %}
+        <table>
+          <tr><th>Subject</th><th>Internal 1</th><th>Internal 2</th><th>Semester</th><th>Total</th></tr>
+          {% for m in marks %}
+          <tr>
+            <td>{{ m['subject'] }}</td><td>{{ m['internal1'] }}</td><td>{{ m['internal2'] }}</td>
+            <td>{{ m['semester'] }}</td>
+            <td><span class="badge bo">{{ (m['internal1']|int)+(m['internal2']|int) }}</span></td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% else %}<p style="color:var(--muted);font-size:13px;">No marks uploaded yet.</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results" class="section">
+      {% if gpa_records %}
+      <div class="cards-row">
+        {% set cgpa = (gpa_records|sum(attribute='gpa') / gpa_records|length)|round(2) %}
+        {% for g in gpa_records %}
+        <div class="sc"><div class="sc-num">{{ g['gpa'] }}</div><div class="sc-label">Sem {{ g['semester'] }} GPA</div></div>
+        {% endfor %}
+        <div class="sc" style="border-color:rgba(244,121,32,0.3)"><div class="sc-num">{{ cgpa }}</div><div class="sc-label">CGPA</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Semester-wise GPA</div></div>
+        <table>
+          <tr><th>Semester</th><th>GPA</th><th>Result</th></tr>
+          {% for g in gpa_records %}
+          <tr>
+            <td>Semester {{ g['semester'] }}</td>
+            <td><strong>{{ g['gpa'] }}</strong></td>
+            <td><span class="badge {% if g['gpa'] >= 5.0 %}bg{% else %}br{% endif %}">{% if g['gpa'] >= 5.0 %}Pass{% else %}Fail{% endif %}</span></td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      {% else %}
+      <div class="panel">
+        <p style="color:#64748b;font-size:13px;">No GPA records found. Contact admin to update your academic records.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- EXAM -->
+    <div id="exam" class="section">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Examination Schedule</div><div class="panel-badge">{{ student['department'] }}</div></div>
+        {% if exams %}
+          {% if registered_subjects %}
+          <div style="font-size:12px;color:#0ea5e9;padding:8px 12px;background:rgba(14,165,233,0.08);border-radius:6px;margin-bottom:12px;border:1px solid rgba(14,165,233,0.2);">
+            📋 Showing exams for your registered subjects only
+          </div>
+          {% endif %}
+          {% for e in exams %}
+          {% set parts = e['exam_date'].split('-') %}
+          <div class="exam-card">
+            <div class="exam-date">
+              <div class="exam-day">{{ parts[2] }}</div>
+              <div class="exam-mon">{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parts[1]|int-1] }}</div>
+            </div>
+            <div style="flex:1">
+              <div class="exam-subj">{{ e['subject'] }}</div>
+              <div class="exam-meta">📍 {{ e['venue'] }} {% if e['invig_name'] %}· 👤 Invigilator: {{ e['invig_name'] }}{% endif %}</div>
+            </div>
+            <span class="badge {% if e['exam_type']=='Semester' %}bo{% elif e['exam_type']=='Mid Term' %}bg{% else %}bt{% endif %}">{{ e['exam_type'] }}</span>
+          </div>
+          {% endfor %}
+        {% else %}<p style="color:var(--muted);font-size:13px;">No exams scheduled for your registered subjects. Register for subjects to see relevant exams.</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- REGISTER SUBJECTS -->
+    <div id="register" class="section">
+      <!-- Already registered -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">My Registered Subjects</div>
+          <span class="badge bo">{{ registrations|length }} Enrolled</span>
+        </div>
+        {% if registrations %}
+        <table>
+          <tr><th>Subject</th><th>Faculty</th><th>Faculty ID</th><th>Action</th></tr>
+          {% for r in registrations %}
+          <tr>
+            <td><strong>{{ r['subject'] }}</strong></td>
+            <td>{{ r['faculty_name'] or '—' }}</td>
+            <td><span class="badge bo">{{ r['faculty_id'] }}</span></td>
+            <td>
+              <form method="POST" action="/drop_subject" style="display:inline">
+                <input type="hidden" name="subject" value="{{ r['subject'] }}">
+                <button type="submit" style="padding:4px 12px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;border-radius:4px;cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif;"
+                  onclick="return confirm('Drop this subject?')">Drop</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% else %}
+        <p style="color:#64748b;font-size:13px;">You haven't registered for any subjects yet. Use the form below.</p>
+        {% endif %}
+      </div>
+
+      <!-- Register new subject -->
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Register for a New Subject</div></div>
+        <form method="POST" action="/register_subject">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">Subject Name</label>
+              <input type="text" name="subject" placeholder="e.g. DBMS, Machine Learning"
+                style="width:100%;padding:10px 13px;background:#f8faff;border:1px solid #d0d9f0;border-radius:6px;color:#1e3a8a;font-family:'Nunito',sans-serif;font-size:13px;outline:none;"
+                required>
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">Choose Faculty</label>
+              <select name="faculty_id"
+                style="width:100%;padding:10px 13px;background:#f8faff;border:1px solid #d0d9f0;border-radius:6px;color:#1e3a8a;font-family:'Nunito',sans-serif;font-size:13px;outline:none;"
+                required>
+                {% if faculty_list %}
+                  <option value="">-- Select Faculty --</option>
+                  {% for f in faculty_list %}
+                  <option value="{{ f['faculty_id'] }}">{{ f['name'] }}{% if f['subject'] %} · {{ f['subject'] }}{% endif %} ({{ f['faculty_id'] }})</option>
+                  {% endfor %}
+                {% else %}
+                  <option value="" disabled>⚠ No faculty added yet — contact admin</option>
+                {% endif %}
+              </select>
+            </div>
+          </div>
+          <button type="submit"
+            style="padding:10px 24px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:white;border:none;border-radius:6px;font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px rgba(244,121,32,0.35);">
+            Register Subject
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- FACULTY -->
+    <div id="faculty" class="section">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Department Faculty</div></div>
+        {% if faculty_list %}
+        <table>
+          <tr><th>Faculty ID</th><th>Name</th><th>Subject</th><th>Cabin</th></tr>
+          {% for f in faculty_list %}
+          <tr><td><span class="badge bo">{{ f['faculty_id'] }}</span></td><td>{{ f['name'] }}</td><td>{{ f['subject'] or '—' }}</td><td>{{ f['cabin'] }}</td></tr>
+          {% endfor %}
+        </table>
+        {% else %}<p style="color:var(--muted);font-size:13px;">No faculty for your department.</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- FEES -->
+    <div id="fees" class="section">
+      {% if fee %}
+      {% set bal = fee['total_fee'] - fee['paid'] %}
+      {% set pct = ((fee['paid']/fee['total_fee'])*100)|int if fee['total_fee']>0 else 0 %}
+
+      <!-- Summary cards -->
+      <div class="cards-row">
+        <div class="sc"><div class="sc-num">₹{{ '{:,.0f}'.format(fee['total_fee']) }}</div><div class="sc-label">Total Fee</div></div>
+        <div class="sc"><div class="sc-num" style="color:var(--green)">₹{{ '{:,.0f}'.format(fee['paid']) }}</div><div class="sc-label">Paid</div></div>
+        <div class="sc"><div class="sc-num" style="color:#fca5a5">₹{{ '{:,.0f}'.format(bal) }}</div><div class="sc-label">Balance Due</div></div>
+      </div>
+
+      <!-- Status + progress -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Fee Status</div>
+          <span class="badge {% if fee['paid']>=fee['total_fee'] %}bg{% else %}br{% endif %}">
+            {% if fee['paid']>=fee['total_fee'] %}✓ Fully Paid{% else %}⚠ Pending{% endif %}
+          </span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Payment Progress: <b style="color:var(--orange)">{{ pct }}%</b></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:{{ pct }}%"></div></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--muted)">Due Date: <b style="color:var(--white)">{{ fee['due_date'] }}</b></div>
+      </div>
+
+      <!-- Online Pay section -->
+      {% if bal > 0 %}
+      <div class="panel" style="border-top:3px solid var(--orange);">
+        <div class="panel-head">
+          <div class="panel-title">💳 Pay Fee Online</div>
+          <span class="badge bo">Balance: ₹{{ '{:,.0f}'.format(bal) }}</span>
+        </div>
+        <form method="POST" action="/pay_fee">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">Amount (₹)</label>
+              <input type="number" name="amount" placeholder="Enter amount" min="1" max="{{ bal }}" required
+                style="width:100%;padding:10px 13px;background:#f8faff;border:1.5px solid #d0d9f0;border-radius:8px;color:#1e3a8a;font-family:'Nunito',sans-serif;font-size:13px;outline:none;transition:all .2s;"
+                onfocus="this.style.borderColor='#f47920'" onblur="this.style.borderColor='#d0d9f0'">
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">Payment Method</label>
+              <select name="method"
+                style="width:100%;padding:10px 13px;background:#f8faff;border:1.5px solid #d0d9f0;border-radius:8px;color:#1e3a8a;font-family:'Nunito',sans-serif;font-size:13px;outline:none;">
+                <option value="UPI">UPI</option>
+                <option value="Net Banking">Net Banking</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="NEFT">NEFT / RTGS</option>
+              </select>
+            </div>
+          </div>
+          <!-- Payment method logos row -->
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+            <span style="padding:4px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;font-size:11px;font-weight:700;color:#15803d;">📱 UPI</span>
+            <span style="padding:4px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;font-size:11px;font-weight:700;color:#1d4ed8;">🏦 Net Banking</span>
+            <span style="padding:4px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;font-size:11px;font-weight:700;color:#c2410c;">💳 Cards</span>
+            <span style="padding:4px 12px;background:#faf5ff;border:1px solid #e9d5ff;border-radius:6px;font-size:11px;font-weight:700;color:#7c3aed;">🔁 NEFT</span>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:14px;padding:8px 12px;background:#f8faff;border-radius:6px;border:1px dashed #d0d9f0;">
+            🔒 Demo mode: no real money is charged. This only records a sample payment.
+          </div>
+          <button type="submit"
+            style="padding:12px 28px;background:linear-gradient(135deg,#f47920,#ff9a3c);color:#fff;border:none;border-radius:8px;font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 16px rgba(244,121,32,.4);transition:all .25s;"
+            onmouseover="this.style.transform='translateY(-2px) scale(1.03)';this.style.boxShadow='0 8px 24px rgba(244,121,32,.55)'"
+            onmouseout="this.style.transform='';this.style.boxShadow='0 4px 16px rgba(244,121,32,.4)'">
+            💳 Pay Now
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <div style="padding:16px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:10px;text-align:center;font-size:14px;font-weight:700;color:#065f46;margin-bottom:16px;">
+        ✅ All fees paid! No outstanding balance.
+      </div>
+      {% endif %}
+
+      <!-- Payment History -->
+      {% if fee_payments %}
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Payment History</div><span class="badge bg">{{ fee_payments|length }} transactions</span></div>
+        <table>
+          <tr><th>Date</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th></tr>
+          {% for p in fee_payments %}
+          <tr>
+            <td>{{ p['payment_date'] }}</td>
+            <td><strong>₹{{ '{:,.0f}'.format(p['amount']) }}</strong></td>
+            <td>{{ p['method'] }}</td>
+            <td><span class="badge bo" style="font-family:monospace;font-size:10px;">{{ p['txn_id'] }}</span></td>
+            <td><span class="badge bg">✓ Success</span></td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="panel"><p style="color:var(--muted);font-size:13px;">No fee record found. Contact admin.</p></div>
+      {% endif %}
+
+      <!-- Fines section -->
+      {% if fines %}
+      <div class="panel" style="border-top:3px solid #ef4444;">
+        <div class="panel-head">
+          <div class="panel-title">⚠ Fines & Penalties</div>
+          <span class="badge br">{{ fines|length }} fines</span>
+        </div>
+        <table>
+          <tr><th>Date</th><th>Reason</th><th>Amount</th><th>Status</th></tr>
+          {% for fi in fines %}
+          <tr>
+            <td>{{ fi['issued_date'] }}</td>
+            <td>{{ fi['reason'] }}</td>
+            <td style="color:#ef4444;font-weight:700;">₹{{ '{:,.0f}'.format(fi['amount']) }}</td>
+            <td><span class="badge {% if fi['status']=='Paid' %}bg{% else %}br{% endif %}">
+              {% if fi['status']=='Paid' %}✓ Paid{% else %}⚠ Unpaid{% endif %}
+            </span></td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% set unpaid_fines = fines|selectattr('status','equalto','Unpaid')|list %}
+        {% if unpaid_fines %}
+        <div style="margin-top:12px;padding:10px 14px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;font-size:12px;color:#b91c1c;font-weight:600;">
+          ⚠ You have {{ unpaid_fines|length }} unpaid fine(s). Please clear them at the accounts office.
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <!-- CHANGE PASSWORD -->
+    <div id="changepass" class="section">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">🔑 Change Password</div><div class="panel-badge">Security</div></div>
+        <form method="POST" action="/change_password_student" style="max-width:420px;">
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">Current Password</label>
+            <input type="password" name="old_password" required placeholder="Enter current password"
+              style="width:100%;padding:10px 13px;background:#f8faff;border:1.5px solid #d0d9f0;border-radius:8px;color:#1e3a8a;font-family:'Nunito',sans-serif;font-size:13px;outline:none;"
+              onfocus="this.style.borderColor='#f47920'" onblur="this.style.borderColor='#d0d9f0'">
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">New Password</label>
+            <input type="password" name="new_password" id="new_pw_s" required placeholder="Min 6 characters"
+              style="width:100%;padding:10px 13px;background:#f8faff;border:1.5px solid #d0d9f0;border-radius:8px;color:#1e3a8a;font-family:'Nunito',sans-serif;font-size:13px;outline:none;"
+              onfocus="this.style.borderColor='#f47920'" onblur="this.style.borderColor='#d0d9f0'">
+          </div>
+          <div style="margin-bottom:20px;">
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">Confirm New Password</label>
+            <input type="password" name="confirm_password" id="confirm_pw_s" required placeholder="Repeat new password"
+              style="width:100%;padding:10px 13px;background:#f8faff;border:1.5px solid #d0d9f0;border-radius:8px;color:#1e3a8a;font-family:'Nunito',sans-serif;font-size:13px;outline:none;"
+              onfocus="this.style.borderColor='#f47920'" onblur="this.style.borderColor='#d0d9f0'">
+          </div>
+          <button type="submit" onclick="return validatePasswordChange('new_pw_s','confirm_pw_s')"
+            style="padding:11px 28px;background:linear-gradient(135deg,#f47920,#ff9a3c);color:#fff;border:none;border-radius:8px;font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 16px rgba(244,121,32,.35);">
+            Update Password
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function show(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');btn.classList.add('active');
+  if(window.innerWidth<768)document.getElementById('sidebar').classList.remove('open');
+}
+function validatePasswordChange(newId, confirmId){
+  var np=document.getElementById(newId).value;
+  var cp=document.getElementById(confirmId).value;
+  if(np.length<6){alert('Password must be at least 6 characters.');return false;}
+  if(np!==cp){alert('Passwords do not match.');return false;}
+  return true;
+}
+</script>
+</body>
+</html>

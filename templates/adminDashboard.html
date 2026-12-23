@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Dashboard · VIT-AP</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --blue:#003087;--blue2:#0047b3;--orange:#f47920;--orange2:#ff9a3c;
+  --purple:#9333ea;--teal:#0ea5e9;--green:#10b981;--red:#ef4444;
+  --bg:linear-gradient(135deg,#dbeafe,#ede9fe,#fce7f3);
+  --navy:#1e3a8a;--muted:#64748b;--border:rgba(0,0,0,0.08);
+  --sw:225px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;}
+.app{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);min-width:var(--sw);background:linear-gradient(180deg,#002070,#003087 40%,#0047b3);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;
+  box-shadow:4px 0 20px rgba(0,32,112,.3);}
+.sb-brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sb-ico{width:40px;height:40px;background:rgba(255,255,255,.12);border:2px solid var(--orange);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  margin-bottom:9px;box-shadow:0 0 14px rgba(244,121,32,.4);}
+.sb-name{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:#fff;letter-spacing:.5px;}
+.sb-name span{color:var(--orange);}
+.sb-role{font-size:9px;color:rgba(255,255,255,.45);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.nav-grp{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.35);padding:10px 10px 4px;}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:7px;
+  cursor:pointer;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.6);
+  margin-bottom:2px;border:none;background:none;width:100%;text-align:left;
+  font-family:'Nunito',sans-serif;transition:all .2s;}
+.nav-btn:hover{background:rgba(255,255,255,.15);color:#fff;transform:translateX(5px) scale(1.04);box-shadow:2px 0 12px rgba(0,0,0,.15);}
+.nav-btn.active{background:rgba(255,255,255,.16);color:#fff;
+  border-left:3px solid var(--orange);padding-left:9px;}
+.nav-ico{font-size:14px;width:18px;text-align:center;}
+.sb-foot{padding:12px;border-top:1px solid rgba(255,255,255,.1);}
+.sb-user{padding:9px 11px;background:rgba(255,255,255,.09);border-radius:7px;margin-bottom:9px;}
+.sb-uname{font-size:12px;font-weight:700;color:#fff;}
+.sb-urole{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:1px;margin-top:1px;}
+.logout-btn{width:100%;padding:8px;background:rgba(239,68,68,.18);
+  border:1px solid rgba(239,68,68,.35);color:#fca5a5;border-radius:6px;cursor:pointer;
+  font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  font-family:'Oswald',sans-serif;transition:all .2s;}
+.logout-btn:hover{background:rgba(239,68,68,.3);}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;}
+.topbar{background:#fff;border-bottom:3px solid var(--orange);padding:14px 26px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;
+  color:var(--navy);letter-spacing:1px;}
+.topbar-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.topbar-tag{font-family:'Oswald',sans-serif;font-size:10px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--orange);
+  padding:5px 12px;border:1px solid rgba(244,121,32,.3);
+  border-radius:3px;background:rgba(244,121,32,.07);}
+.content{padding:22px 26px;flex:1;}
+
+/* SECTIONS */
+.section{display:none !important;}
+.section.active{display:block !important;animation:fi .3s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* FLASH */
+.flash{padding:10px 15px;border-radius:7px;font-size:13px;margin-bottom:16px;font-weight:600;}
+.flash.success{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#065f46;}
+.flash.error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#991b1b;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px;}
+.sc{background:#fff;border-radius:10px;padding:18px;border:1px solid var(--border);
+  border-top:3px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.05);
+  transition:transform .2s,box-shadow .2s;cursor:default;}
+.sc:hover{transform:translateY(-6px) scale(1.05);box-shadow:0 12px 32px rgba(0,0,0,.18) !important;cursor:default;}
+.sc-i{font-size:20px;margin-bottom:8px;}
+.sc-n{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:var(--orange);line-height:1;margin-bottom:3px;}
+.sc-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;}
+
+/* PANEL */
+.panel{background:#fff;border-radius:10px;border:1px solid var(--border);
+  box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:18px;overflow:hidden;
+  transition:box-shadow .2s;}
+.panel:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(0,0,0,.12) !important;}
+.ph{padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;background:#f8faff;}
+.pt{font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;
+  color:var(--navy);letter-spacing:.4px;}
+.pb{padding:18px;}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.fg3{grid-template-columns:1fr 1fr 1fr;}
+.fg4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.fg1{grid-template-columns:1fr;}
+.ff label{display:block;font-size:10px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.ff input,.ff select,.ff textarea{
+  width:100%;padding:9px 12px;background:#f8faff;
+  border:1px solid #d0d9f0;border-radius:7px;color:var(--navy);
+  font-family:'Nunito',sans-serif;font-size:13px;outline:none;
+  transition:border-color .2s,box-shadow .2s;}
+.ff input:focus,.ff select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(0,71,179,.08);}
+.ff input[readonly]{background:#edf2ff;color:var(--muted);cursor:not-allowed;}
+
+.gpa-box{padding:14px;background:#f0f4ff;border-radius:8px;border:1px solid #c7d7f5;margin-bottom:14px;}
+.gpa-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:11px;}
+.gpa-tag{font-size:10px;font-weight:600;color:var(--blue2);background:rgba(0,71,179,.1);
+  padding:2px 8px;border-radius:4px;margin-left:6px;border:1px solid rgba(0,71,179,.2);}
+.gpa-optional{font-size:10px;color:#94a3b8;font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;}
+
+/* BUTTONS */
+.btn{padding:9px 22px;border:none;border-radius:7px;font-family:'Oswald',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;}
+.btn-o{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;
+  box-shadow:0 4px 14px rgba(244,121,32,.35);}
+.btn-o:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 28px rgba(244,121,32,.55);}
+.btn-b{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;
+  box-shadow:0 4px 14px rgba(0,48,135,.25);}
+.btn-b:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 22px rgba(0,71,179,.45);}
+.btn-p{background:linear-gradient(135deg,var(--purple),#a855f7);color:#fff;
+  box-shadow:0 4px 14px rgba(147,51,234,.3);}
+.btn-p:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 22px rgba(147,51,234,.45);}
+.btn-r{padding:5px 12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);
+  color:var(--red);border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;
+  font-family:'Nunito',sans-serif;transition:all .2s;}
+.btn-r:hover{background:rgba(239,68,68,.2);transform:scale(1.05);}
+.btn-t{padding:5px 12px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.3);
+  color:var(--teal);border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;
+  font-family:'Nunito',sans-serif;transition:all .2s;}
+.btn-t:hover{background:rgba(14,165,233,.2);transform:scale(1.05);}
+
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);padding:9px 13px;text-align:left;border-bottom:2px solid #e8eef8;background:#f8faff;}
+td{padding:10px 13px;font-size:13px;color:#334155;border-bottom:1px solid #f0f4ff;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#f0f4ff;}
+tr{transition:all .15s;}
+
+/* BADGES */
+.badge{transition:transform .18s;}
+.badge:hover{transform:scale(1.12);}
+.badge{display:inline-block;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700;}
+.bg{background:rgba(16,185,129,.1);color:#065f46;border:1px solid rgba(16,185,129,.3);}
+.bo{background:rgba(244,121,32,.1);color:#92400e;border:1px solid rgba(244,121,32,.3);}
+.bp{background:rgba(147,51,234,.1);color:#581c87;border:1px solid rgba(147,51,234,.25);}
+.bb{background:rgba(0,71,179,.1);color:var(--blue);border:1px solid rgba(0,71,179,.25);}
+.br{background:rgba(239,68,68,.1);color:#991b1b;border:1px solid rgba(239,68,68,.25);}
+.bt{background:rgba(14,165,233,.1);color:#075985;border:1px solid rgba(14,165,233,.25);}
+
+/* MOBILE */
+.menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:200;
+  background:var(--blue);border:none;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:16px;color:#fff;}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar,.content{padding:14px;}
+  .content{padding-top:56px;}
+  .menu-toggle{display:block;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .fg,.fg3,.fg4{grid-template-columns:1fr;}
+}
+
+/* GPA Year indicator */
+.sem-card{background:#fff;border:1px solid #d0d9f0;border-radius:8px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:6px;}
+.sem-card-head{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.sem-card input{padding:8px 10px;border:1.5px solid #d0d9f0;border-radius:6px;
+  font-family:'Nunito',sans-serif;font-size:13px;color:var(--navy);background:#f8faff;
+  outline:none;transition:border-color .2s;}
+.sem-card input:focus{border-color:var(--blue2);}
+.sem-card input[readonly]{background:#edf2ff;color:#64748b;cursor:not-allowed;}
+.sem-card.required{border-color:rgba(244,121,32,.5);}
+.sem-card.required .sem-card-head{color:var(--orange);}
+.sem-card.optional{border-color:rgba(14,165,233,.4);}
+.sem-card.optional .sem-card-head{color:var(--teal);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:28px;width:480px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:fi .25s ease;}
+.modal-title{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:var(--navy);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.modal-close{float:right;background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);transition:color .2s;}
+.modal-close:hover{color:var(--red);}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="document.getElementById('sb').classList.toggle('open')">☰</button>
+
+<div class="app">
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sb">
+  <div class="sb-brand">
+    <div class="sb-ico">⚙️</div>
+    <div class="sb-name">VIT-<span>AP</span></div>
+    <div class="sb-role">Admin Portal</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-grp">Dashboard</div>
+    <button class="nav-btn active" onclick="show('overview',this)"><span class="nav-ico">📊</span>Overview</button>
+
+    <div class="nav-grp">Students</div>
+    <button class="nav-btn" onclick="show('students',this)"><span class="nav-ico">🎓</span>Manage Students</button>
+    <button class="nav-btn" onclick="show('gpa',this)"><span class="nav-ico">📈</span>Student GPA</button>
+    <button class="nav-btn" onclick="show('fees',this)"><span class="nav-ico">💳</span>Fee Management</button>
+    <button class="nav-btn" onclick="show('fines',this)"><span class="nav-ico">⚠️</span>Fines</button>
+
+    <div class="nav-grp">Faculty</div>
+    <button class="nav-btn" onclick="show('faculty',this)"><span class="nav-ico">👨‍🏫</span>Manage Faculty</button>
+    <button class="nav-btn" onclick="show('assign',this)"><span class="nav-ico">📚</span>Assign Subjects</button>
+    <button class="nav-btn" onclick="show('salary',this)"><span class="nav-ico">💰</span>Salary Approval</button>
+
+    <div class="nav-grp">Examinations</div>
+    <button class="nav-btn" onclick="show('exams',this)"><span class="nav-ico">🗓</span>Exam Schedule</button>
+    <button class="nav-btn" onclick="show('invig',this)"><span class="nav-ico">👁</span>Invigilation</button>
+
+    <div class="nav-grp">Account</div>
+    <button class="nav-btn" onclick="show('profile',this)"><span class="nav-ico">👤</span>Admin Profile</button>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-uname">Administrator</div>
+      <div class="sb-urole">VIT-AP · Admin</div>
+    </div>
+    <button class="logout-btn" onclick="location.href='/logout'">Sign Out</button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+<div class="topbar">
+  <div>
+    <div class="topbar-title" id="pageTitle">OVERVIEW</div>
+    <div class="topbar-sub">VIT-AP University · Academic Management System</div>
+  </div>
+  <div class="topbar-tag">{{ session.get('admin','admin123') }}</div>
+</div>
+
+<div class="content">
+{% with messages=get_flashed_messages(with_categories=true) %}
+  {% for cat,msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<!-- ═══ OVERVIEW ═══ -->
+<div id="overview" class="section active">
+  <div class="stats">
+    <div class="sc"><div class="sc-i">🎓</div><div class="sc-n">{{ total_students }}</div><div class="sc-l">Students</div></div>
+    <div class="sc"><div class="sc-i">👨‍🏫</div><div class="sc-n">{{ total_faculty }}</div><div class="sc-l">Faculty</div></div>
+    <div class="sc"><div class="sc-i">💳</div><div class="sc-n">₹{{ '{:,.0f}'.format(fee_collected) }}</div><div class="sc-l">Fee Collected</div></div>
+    <div class="sc"><div class="sc-i">🗓</div><div class="sc-n">{{ exams|length }}</div><div class="sc-l">Exam Schedules</div></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div class="pt">Recent Students</div><span class="badge bo">{{ total_students }} total</span></div>
+    <div class="pb">
+      {% if students %}<div class="tw"><table>
+        <tr><th>ID</th><th>Name</th><th>Department</th><th>Year</th></tr>
+        {% for s in students[:10] %}<tr>
+          <td><span class="badge bo">{{ s['student_id'] }}</span></td>
+          <td>{{ s['name'] }}</td><td>{{ s['department'] }}</td><td>Year {{ s['year'] or '—' }}</td>
+        </tr>{% endfor %}
+      </table></div>{% else %}<p style="color:var(--muted);font-size:13px;">No students yet.</p>{% endif %}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div class="pt">Faculty</div><span class="badge bb">{{ total_faculty }} total</span></div>
+    <div class="pb">
+      {% if faculty_list %}<div class="tw"><table>
+        <tr><th>ID</th><th>Name</th><th>Department</th><th>Subject</th><th>Cabin</th></tr>
+        {% for f in faculty_list[:8] %}<tr>
+          <td><span class="badge bb">{{ f['faculty_id'] }}</span></td>
+          <td>{{ f['name'] }}</td><td>{{ f['department'] }}</td>
+          <td>{{ f['subject'] or '—' }}</td><td>{{ f['cabin'] }}</td>
+        </tr>{% endfor %}
+      </table></div>{% else %}<p style="color:var(--muted);font-size:13px;">No faculty yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MANAGE STUDENTS ═══ -->
+<div id="students" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Add New Student</div></div>
+    <div class="pb">
+      <form method="POST" action="/add_student">
+        <div class="fg">
+          <div class="ff"><label>Full Name</label><input type="text" name="name" placeholder="Student full name" required></div>
+          <div class="ff"><label>Department</label><input type="text" name="department" placeholder="e.g. Computer Science" required></div>
+        </div>
+        <div class="fg">
+          <div class="ff">
+            <label>Year of Study</label>
+            <select name="year" id="yearSel" onchange="buildGpaFields(this.value)">
+              <option value="1">Year 1 — Sem 1 &amp; 2 optional</option>
+              <option value="2">Year 2 — Sem 1&amp;2 compulsory, 3&amp;4 optional</option>
+              <option value="3">Year 3 — Sem 1–4 compulsory, 5&amp;6 optional</option>
+              <option value="4">Year 4 — Sem 1–6 compulsory, 7&amp;8 optional</option>
+            </select>
+          </div>
+          <div class="ff"><label>Email (optional)</label><input type="email" name="email" placeholder="student@vitap.ac.in"></div>
+        </div>
+        <!-- Dynamic GPA fields -->
+        <div class="gpa-box">
+          <div class="gpa-title">GPA Entry by Semester</div>
+          <div id="gpaGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;"></div>
+        </div>
+        <button type="submit" class="btn btn-o" style="margin-top:4px;" onclick="return validateStudentForm()">Add Student</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><div class="pt">All Students</div><span class="badge bo">{{ total_students }} total</span></div>
+    <div class="pb">
+      {% if students %}<div class="tw"><table>
+        <tr><th>Student ID</th><th>Name</th><th>Department</th><th>Year</th><th>Email</th><th>Action</th></tr>
+        {% for s in students %}<tr>
+          <td><span class="badge bo">{{ s['student_id'] }}</span></td>
+          <td>{{ s['name'] }}</td><td>{{ s['department'] }}</td>
+          <td>Year {{ s['year'] or '—' }}</td><td>{{ s['email'] or '—' }}</td>
+          <td style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn-t"
+              data-a0="{{ s['student_id'] or '' }}" data-a1="{{ s['name'] or '' }}" data-a2="{{ s['department'] or '' }}" data-a3="{{ s['year'] or '' }}" data-a4="{{ s['email'] or '' }}" onclick="openEditStudent(this.dataset.a0,this.dataset.a1,this.dataset.a2,this.dataset.a3,this.dataset.a4)">Edit</button>
+            <form method="POST" action="/delete_student" style="display:inline" onsubmit="return confirm('Delete student {{ s['student_id'] }}? This removes all their data.')">
+              <input type="hidden" name="student_id" value="{{ s['student_id'] }}">
+              <button type="submit" class="btn-r">Delete</button>
+            </form>
+          </td>
+        </tr>{% endfor %}
+      </table></div>{% else %}<p style="color:var(--muted);font-size:13px;">No students added yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT GPA ═══ -->
+<div id="gpa" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Update / Enter GPA</div></div>
+    <div class="pb">
+      <form method="POST" action="/update_gpa">
+        <div class="fg">
+          <div class="ff">
+            <label>Student ID</label>
+            <select name="student_id">
+              <option value="">-- Select Student --</option>
+              {% for s in students %}
+              <option value="{{ s['student_id'] }}">{{ s['name'] }} ({{ s['student_id'] }}) · Yr{{ s['year'] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ff">
+            <label>Year (determines semesters)</label>
+            <select id="gpaUpdYear" onchange="buildUpdateGpaFields(this.value)">
+              <option value="1">Year 1 — Sem 1 &amp; 2 optional</option>
+              <option value="2">Year 2 — Sem 1&amp;2 compulsory, 3&amp;4 optional</option>
+              <option value="3">Year 3 — Sem 1–4 compulsory, 5&amp;6 optional</option>
+              <option value="4">Year 4 — Sem 1–6 compulsory, 7&amp;8 optional</option>
+            </select>
+          </div>
+        </div>
+        <div class="gpa-box">
+          <div class="gpa-title">Semester GPA</div>
+          <div id="gpaUpdGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;"></div>
+        </div>
+        <button type="submit" class="btn btn-b" style="margin-top:4px;">Save GPA</button>
+      </form>
+    </div>
+  </div>
+
+  {% if all_gpa %}
+  <div class="panel">
+    <div class="ph"><div class="pt">All GPA Records</div></div>
+    <div class="pb"><div class="tw"><table>
+      <tr><th>Student ID</th><th>Semester</th><th>GPA</th><th>Result</th></tr>
+      {% for g in all_gpa %}
+      <tr>
+        <td><span class="badge bo">{{ g['student_id'] }}</span></td>
+        <td>Semester {{ g['semester'] }}</td>
+        <td><strong>{{ g['gpa'] }}</strong> / 10</td>
+        <td><span class="badge {% if g['gpa']>=5 %}bg{% else %}br{% endif %}">{% if g['gpa']>=5 %}Pass{% else %}Fail{% endif %}</span></td>
+      </tr>
+      {% endfor %}
+    </table></div></div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ═══ MANAGE FACULTY ═══ -->
+<div id="faculty" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Add New Faculty</div><span id="facAddMsg" style="font-size:12px;font-weight:700;"></span></div>
+    <div class="pb">
+      <!-- AJAX form — page does NOT reload -->
+      <div class="fg">
+        <div class="ff"><label>Full Name</label><input type="text" id="fac_name" placeholder="Faculty full name"></div>
+        <div class="ff"><label>Department</label><input type="text" id="fac_dept" placeholder="e.g. Computer Science"></div>
+      </div>
+      <div class="fg">
+        <div class="ff"><label>Cabin Number</label><input type="text" id="fac_cabin" placeholder="e.g. C-204"></div>
+        <div class="ff"><label>Subject (optional)</label><input type="text" id="fac_subj" placeholder="e.g. DBMS"></div>
+      </div>
+      <div class="fg fg1" style="margin-bottom:14px;">
+        <div class="ff"><label>Email (for welcome mail)</label><input type="email" id="fac_email" placeholder="faculty@vitap.ac.in"></div>
+      </div>
+      <button class="btn btn-b" onclick="addFacultyAjax()">Add Faculty</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div class="pt">All Faculty</div><span class="badge bb" id="facCount">{{ total_faculty }} total</span></div>
+    <div class="pb">
+      <div class="tw"><table id="facTable">
+        <tr><th>Faculty ID</th><th>Name</th><th>Department</th><th>Subject</th><th>Cabin</th><th>Email</th><th>Action</th></tr>
+        {% for f in faculty_list %}<tr id="facrow_{{ f['faculty_id'] }}">
+          <td><span class="badge bb">{{ f['faculty_id'] }}</span></td>
+          <td>{{ f['name'] }}</td><td>{{ f['department'] }}</td>
+          <td>{{ f['subject'] or '—' }}</td><td>{{ f['cabin'] }}</td>
+          <td>{{ f['email'] or '—' }}</td>
+          <td style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn-t"
+              data-a0="{{ f['faculty_id'] or '' }}" data-a1="{{ f['name'] or '' }}" data-a2="{{ f['department'] or '' }}" data-a3="{{ f['cabin'] or '' }}" data-a4="{{ f['subject'] or '' }}" data-a5="{{ f['email'] or '' }}" onclick="openEditFaculty(this.dataset.a0,this.dataset.a1,this.dataset.a2,this.dataset.a3,this.dataset.a4,this.dataset.a5)">Edit</button>
+            <form method="POST" action="/delete_faculty" style="display:inline" data-name="{{ f['name'] }}" onsubmit="return confirm('Delete ' + this.dataset.name + '?')">
+              <input type="hidden" name="faculty_id" value="{{ f['faculty_id'] }}">
+              <button type="submit" class="btn-r">Delete</button>
+            </form>
+          </td>
+        </tr>{% endfor %}
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ASSIGN SUBJECTS ═══ -->
+<div id="assign" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Assign Subject to Faculty</div></div>
+    <div class="pb">
+      <form method="POST" action="/assign_subject">
+        <div class="fg">
+          <div class="ff">
+            <label>Select Faculty</label>
+            <select name="faculty_id" required>
+              <option value="">-- Choose Faculty --</option>
+              {% for f in faculty_list %}
+              <option value="{{ f['faculty_id'] }}">{{ f['name'] }} ({{ f['faculty_id'] }}) — {{ f['department'] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ff"><label>Subject Name</label><input type="text" name="subject" placeholder="e.g. Machine Learning" required></div>
+        </div>
+        <button type="submit" class="btn btn-o">Assign Subject</button>
+      </form>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div class="pt">Current Assignments</div></div>
+    <div class="pb"><div class="tw"><table>
+      <tr><th>Faculty ID</th><th>Name</th><th>Subject</th><th>Department</th></tr>
+      {% for f in faculty_list %}{% if f['subject'] %}
+      <tr>
+        <td><span class="badge bb">{{ f['faculty_id'] }}</span></td>
+        <td>{{ f['name'] }}</td>
+        <td><span class="badge bo">{{ f['subject'] }}</span></td>
+        <td>{{ f['department'] }}</td>
+      </tr>
+      {% endif %}{% endfor %}
+    </table></div></div>
+  </div>
+</div>
+
+<!-- ═══ FEE MANAGEMENT ═══ -->
+<div id="fees" class="section">
+  <!-- Update fee -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Update Student Fee</div></div>
+    <div class="pb">
+      <form method="POST" action="/update_fee">
+        <div class="fg">
+          <div class="ff">
+            <label>Select Student</label>
+            <select name="student_id" required>
+              <option value="">-- Choose Student --</option>
+              {% for s in students %}
+              <option value="{{ s['student_id'] }}">{{ s['name'] }} ({{ s['student_id'] }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ff"><label>Set Total Paid Amount (₹)</label><input type="number" name="paid" placeholder="e.g. 37500 (capped at total fee)" required></div>
+        </div>
+        <button type="submit" class="btn btn-o">Update Fee</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Fine -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Issue Fine to Student</div><span class="badge br">Fines Portal</span></div>
+    <div class="pb">
+      <form method="POST" action="/add_fine">
+        <div class="fg fg3">
+          <div class="ff">
+            <label>Select Student</label>
+            <select name="student_id" required>
+              <option value="">-- Choose Student --</option>
+              {% for s in students %}
+              <option value="{{ s['student_id'] }}">{{ s['name'] }} ({{ s['student_id'] }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ff"><label>Reason</label><input type="text" name="reason" placeholder="e.g. Library book not returned" required></div>
+          <div class="ff"><label>Fine Amount (₹)</label><input type="number" name="amount" placeholder="e.g. 500" required></div>
+        </div>
+        <button type="submit" class="btn btn-r" style="padding:9px 22px;font-family:'Oswald',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:7px;cursor:pointer;">Issue Fine</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- All Fines -->
+  {% if fines %}
+  <div class="panel">
+    <div class="ph"><div class="pt">All Fines</div><span class="badge br">{{ fines|length }} issued</span></div>
+    <div class="pb"><div class="tw"><table>
+      <tr><th>Student</th><th>Name</th><th>Reason</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+      {% for fi in fines %}<tr>
+        <td><span class="badge bo">{{ fi['student_id'] }}</span></td>
+        <td>{{ fi['student_name'] or '—' }}</td>
+        <td>{{ fi['reason'] }}</td>
+        <td>₹{{ '{:,.0f}'.format(fi['amount']) }}</td>
+        <td>{{ fi['issued_date'] }}</td>
+        <td><span class="badge {% if fi['status']=='Paid' %}bg{% else %}br{% endif %}">{{ fi['status'] }}</span></td>
+        <td>{% if fi['status']=='Unpaid' %}
+          <form method="POST" action="/clear_fine" style="display:inline">
+            <input type="hidden" name="fine_id" value="{{ fi['id'] }}">
+            <button type="submit" class="btn-t">Mark Paid</button>
+          </form>{% else %}—{% endif %}</td>
+      </tr>{% endfor %}
+    </table></div></div>
+  </div>
+  {% endif %}
+
+  <!-- Recent Payments -->
+  {% if payments %}
+  <div class="panel">
+    <div class="ph"><div class="pt">Recent Fee Payments</div><span class="badge bg">{{ payments|length }} records</span></div>
+    <div class="pb"><div class="tw"><table>
+      <tr><th>Student</th><th>Name</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Date</th></tr>
+      {% for p in payments %}<tr>
+        <td><span class="badge bo">{{ p['student_id'] }}</span></td>
+        <td>{{ p['student_name'] or '—' }}</td>
+        <td><strong>₹{{ '{:,.0f}'.format(p['amount']) }}</strong></td>
+        <td><span class="badge bt">{{ p['method'] }}</span></td>
+        <td><code style="font-size:11px;background:#f0f4ff;padding:2px 6px;border-radius:4px;">{{ p['txn_id'] }}</code></td>
+        <td>{{ p['payment_date'] }}</td>
+      </tr>{% endfor %}
+    </table></div></div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ═══ SALARY ═══ -->
+<div id="salary" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Approve &amp; Credit Salary</div></div>
+    <div class="pb">
+      <form method="POST" action="/approve_salary">
+        <div class="fg fg3">
+          <div class="ff">
+            <label>Select Faculty</label>
+            <select name="faculty_id" required>
+              <option value="">-- Choose Faculty --</option>
+              {% for f in faculty_list %}
+              <option value="{{ f['faculty_id'] }}">{{ f['name'] }} ({{ f['faculty_id'] }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ff"><label>Month</label><input type="text" name="month" placeholder="e.g. April 2026" required></div>
+          <div class="ff"><label>Amount (₹)</label><input type="number" name="amount" placeholder="e.g. 75000" required></div>
+        </div>
+        <button type="submit" class="btn btn-p">Approve &amp; Credit</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EXAM SCHEDULE ═══ -->
+<div id="exams" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Announce New Exam</div><span class="badge bo">Notified to registered students</span></div>
+    <div class="pb">
+      <form method="POST" action="/add_exam">
+        <div class="fg fg3">
+          <div class="ff"><label>Subject Name</label><input type="text" name="subject" placeholder="e.g. DBMS" required></div>
+          <div class="ff">
+            <label>Exam Type</label>
+            <select name="exam_type">
+              <option value="Mid Term">Mid Term</option>
+              <option value="Semester">Semester (Final)</option>
+              <option value="Surprise Test">Surprise Test</option>
+              <option value="Lab Exam">Lab Exam</option>
+              <option value="Viva">Viva</option>
+            </select>
+          </div>
+          <div class="ff"><label>Exam Date</label><input type="date" name="exam_date" required></div>
+        </div>
+        <div class="fg">
+          <div class="ff"><label>Venue / Hall</label><input type="text" name="venue" placeholder="e.g. Block A-204" required></div>
+          <div class="ff"><label>Department</label><input type="text" name="department" placeholder="e.g. Computer Science" required></div>
+        </div>
+        <div class="fg fg1" style="margin-bottom:14px;">
+          <div class="ff">
+            <label>Assign Invigilator (optional)</label>
+            <select name="invigilator_id">
+              <option value="">-- No invigilator yet --</option>
+              {% for f in faculty_list %}
+              <option value="{{ f['faculty_id'] }}">{{ f['name'] }} ({{ f['faculty_id'] }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-o">Announce Exam</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><div class="pt">All Exam Schedules</div><span class="badge bb">{{ exams|length }} exams</span></div>
+    <div class="pb">
+      {% if exams %}<div class="tw"><table>
+        <tr><th>Subject</th><th>Type</th><th>Date</th><th>Venue</th><th>Department</th><th>Invigilator</th><th>Action</th></tr>
+        {% for e in exams %}<tr>
+          <td><strong>{{ e['subject'] }}</strong></td>
+          <td><span class="badge {% if e['exam_type']=='Semester' %}bp{% elif e['exam_type']=='Mid Term' %}bo{% else %}bt{% endif %}">{{ e['exam_type'] }}</span></td>
+          <td>{{ e['exam_date'] }}</td>
+          <td>{{ e['venue'] }}</td>
+          <td>{{ e['department'] }}</td>
+          <td>{% if e['invig_name'] %}<span class="badge bg">{{ e['invig_name'] }}</span>{% else %}<span style="color:var(--muted);font-size:12px;">Not assigned</span>{% endif %}</td>
+          <td>
+            <form method="POST" action="/delete_exam" style="display:inline" onsubmit="return confirm('Delete this exam schedule?')">
+              <input type="hidden" name="exam_id" value="{{ e['id'] }}">
+              <button type="submit" class="btn-r">Delete</button>
+            </form>
+          </td>
+        </tr>{% endfor %}
+      </table></div>
+      {% else %}<p style="color:var(--muted);font-size:13px;">No exams scheduled yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INVIGILATION ═══ -->
+<div id="invig" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Assign Invigilator to Exam</div></div>
+    <div class="pb">
+      <form method="POST" action="/assign_invigilation">
+        <div class="fg">
+          <div class="ff">
+            <label>Select Exam</label>
+            <select name="exam_id" required>
+              <option value="">-- Choose Exam --</option>
+              {% for e in exams %}
+              <option value="{{ e['id'] }}">{{ e['subject'] }} · {{ e['exam_type'] }} · {{ e['exam_date'] }} · {{ e['venue'] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ff">
+            <label>Assign Faculty (by ID)</label>
+            <select name="faculty_id" required>
+              <option value="">-- Choose Faculty --</option>
+              {% for f in faculty_list %}
+              <option value="{{ f['faculty_id'] }}">{{ f['name'] }} — {{ f['faculty_id'] }} ({{ f['department'] }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-p">Assign Invigilator</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><div class="pt">Invigilation Summary</div></div>
+    <div class="pb"><div class="tw"><table>
+      <tr><th>Exam</th><th>Type</th><th>Date</th><th>Venue</th><th>Department</th><th>Invigilator</th><th>Faculty ID</th></tr>
+      {% for e in exams %}<tr>
+        <td><strong>{{ e['subject'] }}</strong></td>
+        <td><span class="badge {% if e['exam_type']=='Semester' %}bp{% elif e['exam_type']=='Mid Term' %}bo{% else %}bt{% endif %}">{{ e['exam_type'] }}</span></td>
+        <td>{{ e['exam_date'] }}</td>
+        <td>{{ e['venue'] }}</td>
+        <td>{{ e['department'] }}</td>
+        <td>{% if e['invig_name'] %}<span class="badge bg">{{ e['invig_name'] }}</span>{% else %}<span style="color:var(--red);font-size:12px;">⚠ Not Assigned</span>{% endif %}</td>
+        <td>{% if e['invigilator_id'] %}<span class="badge bb">{{ e['invigilator_id'] }}</span>{% else %}—{% endif %}</td>
+      </tr>{% endfor %}
+    </table></div></div>
+  </div>
+</div>
+
+<!-- ═══ FINES ═══ -->
+<div id="fines" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Issue Fine to Student</div><span class="badge br">Fines Portal</span></div>
+    <div class="pb">
+      <form method="POST" action="/add_fine">
+        <div class="fg fg3">
+          <div class="ff">
+            <label>Select Student</label>
+            <select name="student_id" required>
+              <option value="">-- Choose Student --</option>
+              {% for s in students %}
+              <option value="{{ s['student_id'] }}">{{ s['name'] }} ({{ s['student_id'] }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ff"><label>Reason</label><input type="text" name="reason" placeholder="e.g. Library book not returned" required></div>
+          <div class="ff"><label>Fine Amount (₹)</label><input type="number" name="amount" placeholder="e.g. 500" required></div>
+        </div>
+        <button type="submit" class="btn btn-r" style="padding:9px 22px;font-family:'Oswald',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:7px;cursor:pointer;">Issue Fine</button>
+      </form>
+    </div>
+  </div>
+  {% if fines %}
+  <div class="panel">
+    <div class="ph"><div class="pt">All Fines</div><span class="badge br">{{ fines|length }} issued</span></div>
+    <div class="pb"><div class="tw"><table>
+      <tr><th>Student</th><th>Name</th><th>Reason</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+      {% for fi in fines %}<tr>
+        <td><span class="badge bo">{{ fi['student_id'] }}</span></td>
+        <td>{{ fi['student_name'] or '—' }}</td>
+        <td>{{ fi['reason'] }}</td>
+        <td>₹{{ '{:,.0f}'.format(fi['amount']) }}</td>
+        <td>{{ fi['issued_date'] }}</td>
+        <td><span class="badge {% if fi['status']=='Paid' %}bg{% else %}br{% endif %}">{{ fi['status'] }}</span></td>
+        <td>{% if fi['status']=='Unpaid' %}
+          <form method="POST" action="/clear_fine" style="display:inline">
+            <input type="hidden" name="fine_id" value="{{ fi['id'] }}">
+            <button type="submit" class="btn-t">Mark Paid</button>
+          </form>{% else %}—{% endif %}</td>
+      </tr>{% endfor %}
+    </table></div></div>
+  </div>
+  {% else %}
+  <div class="panel"><p style="color:var(--muted);font-size:13px;">No fines issued yet.</p></div>
+  {% endif %}
+</div>
+
+<!-- ═══ PROFILE ═══ -->
+<div id="profile" class="section">
+  <div class="panel">
+    <div class="ph"><div class="pt">Admin Profile</div><span class="badge bo">VIT-AP Administrator</span></div>
+    <div class="pb">
+      <div class="fg">
+        <div style="padding:14px;background:#f8faff;border-radius:8px;border:1px solid #e2e8f0;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:5px;">Name</div>
+          <div style="font-size:14px;color:var(--navy);font-weight:600;">College Administrator</div>
+        </div>
+        <div style="padding:14px;background:#f8faff;border-radius:8px;border:1px solid #e2e8f0;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:5px;">Admin ID</div>
+          <div style="font-size:14px;color:var(--orange);font-family:'Oswald',sans-serif;font-weight:700;letter-spacing:1px;">{{ session.get('admin','admin123') }}</div>
+        </div>
+      </div>
+      <div style="padding:14px;background:#f8faff;border-radius:8px;border:1px solid #e2e8f0;margin-top:12px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:5px;">Institution</div>
+        <div style="font-size:14px;color:var(--navy);font-weight:600;">VIT-AP University, Inavolu, Beside AP Secretariat, Amaravati — 522237</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Edit Student Modal -->
+<div class="modal-overlay" id="editStudentModal">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Student <button class="modal-close" onclick="closeModal('editStudentModal')">✕</button></div>
+    <form method="POST" action="/edit_student">
+      <input type="hidden" name="student_id" id="es_id">
+      <div class="fg" style="margin-bottom:12px;">
+        <div class="ff"><label>Full Name</label><input type="text" name="name" id="es_name" required></div>
+        <div class="ff"><label>Department</label><input type="text" name="department" id="es_dept" required></div>
+      </div>
+      <div class="fg" style="margin-bottom:14px;">
+        <div class="ff">
+          <label>Year</label>
+          <select name="year" id="es_year">
+            <option value="1">Year 1</option><option value="2">Year 2</option>
+            <option value="3">Year 3</option><option value="4">Year 4</option>
+          </select>
+        </div>
+        <div class="ff"><label>Email</label><input type="email" name="email" id="es_email" placeholder="student@vitap.ac.in"></div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-o">Save Changes</button>
+        <button type="button" class="btn" style="background:#f1f5f9;color:var(--muted);" onclick="closeModal('editStudentModal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Faculty Modal -->
+<div class="modal-overlay" id="editFacultyModal">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Faculty <button class="modal-close" onclick="closeModal('editFacultyModal')">✕</button></div>
+    <form method="POST" action="/edit_faculty">
+      <input type="hidden" name="faculty_id" id="ef_id">
+      <div class="fg" style="margin-bottom:12px;">
+        <div class="ff"><label>Full Name</label><input type="text" name="name" id="ef_name" required></div>
+        <div class="ff"><label>Department</label><input type="text" name="department" id="ef_dept" required></div>
+      </div>
+      <div class="fg" style="margin-bottom:12px;">
+        <div class="ff"><label>Cabin</label><input type="text" name="cabin" id="ef_cabin" required></div>
+        <div class="ff"><label>Subject</label><input type="text" name="subject" id="ef_subj" placeholder="e.g. DBMS"></div>
+      </div>
+      <div class="fg1 ff" style="margin-bottom:14px;">
+        <label>Email</label><input type="email" name="email" id="ef_email" placeholder="faculty@vitap.ac.in">
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-b">Save Changes</button>
+        <button type="button" class="btn" style="background:#f1f5f9;color:var(--muted);" onclick="closeModal('editFacultyModal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+var TITLES={
+  overview:'OVERVIEW',students:'MANAGE STUDENTS',gpa:'STUDENT GPA',
+  faculty:'MANAGE FACULTY',assign:'ASSIGN SUBJECTS',fees:'FEE MANAGEMENT',
+  fines:'FINES MANAGEMENT',
+  salary:'SALARY APPROVAL',exams:'EXAM SCHEDULE',invig:'INVIGILATION',profile:'ADMIN PROFILE'
+};
+
+function openEditStudent(id,name,dept,year,email){
+  document.getElementById('es_id').value=id;
+  document.getElementById('es_name').value=name;
+  document.getElementById('es_dept').value=dept;
+  document.getElementById('es_year').value=year;
+  document.getElementById('es_email').value=email;
+  document.getElementById('editStudentModal').classList.add('open');
+}
+function openEditFaculty(id,name,dept,cabin,subj,email){
+  document.getElementById('ef_id').value=id;
+  document.getElementById('ef_name').value=name;
+  document.getElementById('ef_dept').value=dept;
+  document.getElementById('ef_cabin').value=cabin;
+  document.getElementById('ef_subj').value=subj;
+  document.getElementById('ef_email').value=email;
+  document.getElementById('editFacultyModal').classList.add('open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');
+});
+
+
+function addFacultyAjax() {
+  var name  = document.getElementById('fac_name').value.trim();
+  var dept  = document.getElementById('fac_dept').value.trim();
+  var cabin = document.getElementById('fac_cabin').value.trim();
+  var subj  = document.getElementById('fac_subj').value.trim();
+  var email = document.getElementById('fac_email').value.trim();
+  var msgEl = document.getElementById('facAddMsg');
+  if (!name || !dept || !cabin) {
+    msgEl.textContent = '⚠ Name, department and cabin are required.';
+    msgEl.style.color = 'var(--red)'; return;
+  }
+  msgEl.textContent = 'Adding...'; msgEl.style.color = 'var(--muted)';
+  var fd = new FormData();
+  fd.append('name',name); fd.append('department',dept);
+  fd.append('cabin',cabin); fd.append('subject',subj); fd.append('email',email);
+  fetch('/add_faculty', {method:'POST', body:fd})
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        msgEl.textContent = '✓ ' + data.msg;
+        msgEl.style.color = 'var(--green)';
+        // Clear form
+        ['fac_name','fac_dept','fac_cabin','fac_subj','fac_email'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        // Append row to table safely (no innerHTML with user data)
+        var f = data.faculty;
+        var tb = document.getElementById('facTable');
+        var row = tb.insertRow(-1);
+        row.id = 'facrow_' + f.faculty_id;
+        // Build cells using textContent to avoid XSS
+        var cells = [
+          function(td){ var s=document.createElement('span');s.className='badge bb';s.textContent=f.faculty_id;td.appendChild(s); },
+          function(td){ td.textContent=f.name; },
+          function(td){ td.textContent=f.department; },
+          function(td){ td.textContent=f.subject||'—'; },
+          function(td){ td.textContent=f.cabin; },
+          function(td){ td.textContent=f.email||'—'; },
+          function(td){
+            var form=document.createElement('form');
+            form.method='POST';form.action='/delete_faculty';form.style.display='inline';
+            form.onsubmit=function(){return confirm('Delete '+f.name+'?');};
+            var inp=document.createElement('input');inp.type='hidden';inp.name='faculty_id';inp.value=f.faculty_id;
+            var btn=document.createElement('button');btn.type='submit';btn.className='btn-r';btn.textContent='Delete';
+            form.appendChild(inp);form.appendChild(btn);td.appendChild(form);
+          }
+        ];
+        cells.forEach(function(fn){ var td=row.insertCell(-1); fn(td); });
+        // Update count badge
+        var cnt = document.getElementById('facCount');
+        if(cnt){ var n=parseInt(cnt.textContent)||0; cnt.textContent=(n+1)+' total'; }
+      } else {
+        msgEl.textContent = '✗ ' + data.msg;
+        msgEl.style.color = 'var(--red)';
+      }
+    })
+    .catch(e => { msgEl.textContent = '✗ Error: '+e; msgEl.style.color='var(--red)'; });
+}
+
+function show(id,btn){
+  var secs=document.getElementsByClassName('section');
+  for(var i=0;i<secs.length;i++){
+    secs[i].classList.remove('active');
+    secs[i].style.removeProperty('display');
+  }
+  var btns=document.getElementsByClassName('nav-btn');
+  for(var i=0;i<btns.length;i++){btns[i].classList.remove('active');}
+  var t=document.getElementById(id);
+  if(t){t.classList.add('active');}
+  if(btn)btn.classList.add('active');
+  var pt=document.getElementById('pageTitle');
+  if(pt)pt.textContent=TITLES[id]||id.toUpperCase();
+  if(window.innerWidth<900){document.getElementById('sb').classList.remove('open');}
+}
+
+/*
+  GPA RULES:
+  Year 1 → Sem 1 & 2 : OPTIONAL
+  Year 2 → Sem 1 & 2 : COMPULSORY   | Sem 3 & 4 : OPTIONAL
+  Year 3 → Sem 1,2,3,4 : COMPULSORY  | Sem 5 & 6 : OPTIONAL
+  Year 4 → Sem 1,2,3,4,5,6 : COMPULSORY | Sem 7 & 8 : OPTIONAL
+
+  compulsoryUpTo = previous years semesters  (y-1)*2
+  optionalFrom   = current year semesters    (y-1)*2 + 1 to y*2
+  Year 1 special: compulsoryUpTo = 0, so all shown sems are optional
+*/
+function validateStudentForm() {
+  var year = parseInt(document.getElementById('yearSel').value || 1);
+  var compUpTo = (year - 1) * 2;
+  for (var s = 1; s <= compUpTo; s++) {
+    var inp = document.querySelector('input[name="gpa_sem_' + s + '"]');
+    if (inp && inp.value.trim() === '') {
+      alert('Semester ' + s + ' GPA is compulsory for Year ' + year + '. Please fill it in.');
+      inp.focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+function gpaRules(year) {
+  var y = parseInt(year);
+  var compUpTo = (y - 1) * 2;   // sems 1..compUpTo are compulsory (0 for year1)
+  var totalSems = y * 2;         // show sems up to current year
+  return { compUpTo: compUpTo, totalSems: totalSems };
+}
+
+function buildGpaFields(year) {
+  var r = gpaRules(year);
+  var html = '';
+  for (var s = 1; s <= r.totalSems; s++) {
+    var isComp = (r.compUpTo > 0 && s <= r.compUpTo);
+    var isOpt  = !isComp;
+    var cls    = isComp ? 'sem-card required' : 'sem-card optional';
+    var tag    = isComp ? '★ Compulsory' : 'Optional';
+    var ph     = isComp ? 'e.g. 8.50' : 'Optional';
+    html += '<div class="' + cls + '">'
+          +   '<div class="sem-card-head">Sem ' + s + ' GPA <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;'
+          +   (isComp ? 'background:rgba(244,121,32,0.15);color:#f47920;' : 'background:rgba(14,165,233,0.12);color:#0ea5e9;')
+          +   '">' + tag + '</span></div>'
+          +   '<input type="number" name="gpa_sem_' + s + '" step="0.01" min="0" max="10" placeholder="' + ph + '">'
+          + '</div>';
+  }
+  var el = document.getElementById('gpaGrid');
+  el.innerHTML = html;
+  el.style.gridTemplateColumns = 'repeat(' + Math.min(r.totalSems, 4) + ',1fr)';
+}
+
+function buildUpdateGpaFields(year) {
+  var r = gpaRules(year);
+  var html = '';
+  for (var s = 1; s <= r.totalSems; s++) {
+    var isComp = (r.compUpTo > 0 && s <= r.compUpTo);
+    var cls    = isComp ? 'sem-card required' : 'sem-card optional';
+    var tag    = isComp ? '★ Compulsory' : 'Optional';
+    html += '<div class="' + cls + '">'
+          +   '<div class="sem-card-head">Sem ' + s + ' GPA <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;'
+          +   (isComp ? 'background:rgba(244,121,32,0.15);color:#f47920;' : 'background:rgba(14,165,233,0.12);color:#0ea5e9;')
+          +   '">' + tag + '</span></div>'
+          +   '<input type="number" name="gpa_sem_' + s + '" step="0.01" min="0" max="10" placeholder="0.00">'
+          + '</div>';
+  }
+  var el = document.getElementById('gpaUpdGrid');
+  el.innerHTML = html;
+  el.style.gridTemplateColumns = 'repeat(' + Math.min(r.totalSems, 4) + ',1fr)';
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+  // Let CSS handle hide/show — just manage the active class
+  var secs=document.getElementsByClassName('section');
+  for(var i=0;i<secs.length;i++){secs[i].classList.remove('active');}
+  var ov=document.getElementById('overview');
+  if(ov){ov.classList.add('active');}
+  // Build initial GPA fields
+  buildGpaFields(1);
+  buildUpdateGpaFields(1);
+});
+</script>
+</body>
+</html>
